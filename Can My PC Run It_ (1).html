@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Can My PC Run It?</title>
+<meta name="claude:search" content="A neon-styled list of PC system requirements for popular games. Search by name, filter by genre, and compare minimum and recommended specs. A game requirements lookup.">
+<style>
+:root{--bg:#0d0620;--card:#1a0f38;--ink:#f4efff;--dim:#b6a8da;--a:#00e5ff;--b:#ff2bd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="dark"]){--bg:#f3efff;--card:#fff;--ink:#1a0f38;--dim:#5b4d82;--a:#006f86;--b:#b3008f}}
+:root[data-theme="light"]{--bg:#f3efff;--card:#fff;--ink:#1a0f38;--dim:#5b4d82;--a:#006f86;--b:#b3008f}
+*{margin:0;box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:radial-gradient(circle at 15% 0,#ff2bd640,transparent 45%),radial-gradient(circle at 90% 10%,#00e5ff38,transparent 45%),var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;min-height:100vh;padding:24px 14px}
+main{max-width:1100px;margin:auto}
+h1{font:italic 900 clamp(2.4rem,11vw,5rem)/.95 system-ui,sans-serif;background:linear-gradient(90deg,var(--a),var(--b),var(--a));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 4s linear infinite;padding-right:.1em}
+@keyframes flow{to{background-position:200%}}
+header p{color:var(--dim);margin:10px 0 18px}
+input{width:100%;font:inherit;padding:14px 16px;border-radius:14px;border:2px solid var(--a);background:var(--card);color:var(--ink);box-shadow:0 0 18px #00e5ff55}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:inherit;cursor:pointer;border:1px solid var(--b);background:none;color:var(--ink);border-radius:99px;padding:6px 14px}
+button[aria-pressed=true]{background:var(--b);color:#fff;box-shadow:0 0 16px var(--b)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+article{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid #8a6cff44;transition:transform .2s,box-shadow .2s}
+article:hover{transform:translateY(-5px) rotate(-.4deg);box-shadow:0 10px 34px #ff2bd666}
+.top{padding:30px 14px 12px;color:#fff;background:linear-gradient(120deg,hsl(var(--h) 85% 38%),hsl(calc(var(--h) + 70) 85% 24%))}
+.top h2{font-size:1.35rem;font-style:italic;font-weight:900}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+td,th{padding:6px 10px;text-align:left;vertical-align:top;border-top:1px solid #8a6cff33;overflow-wrap:anywhere}
+th{color:var(--a)}
+td:first-child,th:first-child{width:23%;color:var(--dim)}
+footer{color:var(--dim);margin-top:24px;font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Can my PC run it?</h1><p id="count"></p></header>
+<input id="q" type="search" placeholder="Search a game or graphics card" aria-label="Search">
+<nav id="nav"></nav>
+<div id="grid"></div>
+<footer>Cards marked Estimate show a typical hardware level for that game, not its official specs. All other specs are approximate and written from memory. Confirm on the game’s store page before buying. SSD means the game expects a solid-state drive.</footer>
+</main>
+<script>
+// name|genre|year|min CPU|min GPU|min RAM|rec CPU|rec GPU|rec RAM|storage
+const data=`Valorant|Shooter|2020|i3-4150|GeForce GT 730|4|i5-9400F|GTX 1050 Ti|8|~40 GB
+Counter-Strike 2|Shooter|2023|4-thread CPU|1 GB DX11 card|8|6-core CPU|GTX 1060|16|85 GB
+Apex Legends|Shooter|2019|i3-6300|GT 640|6|i5-3570K|GTX 970|8|75 GB
+Overwatch 2|Shooter|2022|i3 / Phenom X3|GTX 600 series|6|i7 / Ryzen 5|GTX 1060|8|50 GB
+Fortnite|Shooter|2017|i3-3225|Intel HD 4000|8|i5-7300U|GTX 960|16|40+ GB
+Call of Duty: Black Ops 6|Shooter|2024|i5-6600|GTX 960|8|i7-6700K|RTX 3060|16|100+ GB SSD
+DOOM Eternal|Shooter|2020|i5 3.3 GHz|GTX 1050 Ti|8|i7-6700K|GTX 1080|8|80 GB
+Cyberpunk 2077|RPG|2020|i7-6700|GTX 1060 6GB|12|i7-12700|RTX 2060 Super|16|70 GB SSD
+Elden Ring|RPG|2022|i5-8400|GTX 1060|12|i7-8700K|GTX 1070|16|60 GB
+The Witcher 3|RPG|2015|i5-2500K|GTX 660|6|i7-3770|GTX 770|8|50 GB
+Baldur's Gate 3|RPG|2023|i5-4690|GTX 970|8|i7-8700K|RTX 2060 Super|16|150 GB SSD
+Starfield|RPG|2023|i7-6800K|GTX 1070 Ti|16|i5-10600K|RTX 2080|16|125 GB SSD
+Hogwarts Legacy|RPG|2023|i5-6600|GTX 960|16|i7-8700|GTX 1080 Ti|16|85 GB
+Skyrim Special Edition|RPG|2016|i5-750|GTX 470|8|i5-2400|GTX 780|8|12 GB
+Grand Theft Auto V|Action|2015|Core 2 Quad Q6600|9800 GT|4|i5-3470|GTX 660|8|100+ GB
+Red Dead Redemption 2|Action|2019|i5-2500K|GTX 770|8|i7-4770K|GTX 1060 6GB|12|150 GB
+God of War|Action|2022|i5-2500K|GTX 960|8|i5-6600K|GTX 1060 6GB|8|70 GB
+Marvel's Spider-Man Remastered|Action|2022|i3-4160|GTX 950|8|i5-4670|GTX 1060 6GB|16|75 GB
+Resident Evil 4|Action|2023|Ryzen 3 1200|RX 560|8|Ryzen 5 3600|GTX 1070|16|~60 GB
+Sekiro|Action|2019|i3-2100|GTX 760|4|i5-2500K|GTX 970|8|25 GB
+Minecraft Java|Sandbox|2011|i3-3210|Intel HD 4000|4|i5-4690|GeForce 700 series|8|4 GB
+Terraria|Sandbox|2011|2 GHz CPU|128 MB card|2|Dual-core 3 GHz|512 MB card|4|1 GB
+Stardew Valley|Sandbox|2016|2 GHz CPU|256 MB card|2|2 GHz CPU|256 MB card|2|500 MB
+Palworld|Sandbox|2024|i5-3570K|GTX 1050|8|i9-9900K|RTX 2070|32|40 GB
+League of Legends|Strategy|2009|i3-530|GeForce 9600 GT|2|i5-3300|GTX 560|4|16 GB
+Dota 2|Strategy|2013|Dual-core 2.8 GHz|GeForce 8600 GT|4|Dual-core 2.8 GHz|GTX 650|4|60 GB
+Civilization VI|Strategy|2016|i3 2.5 GHz|1 GB DX11 card|4|i5 2.5 GHz|2 GB DX11 card|8|17 GB
+Forza Horizon 5|Racing|2021|i5-4460|GTX 970|8|i5-8400|GTX 1070|16|110 GB
+Rocket League|Racing|2015|2.5 GHz dual-core|GTX 760|8|3 GHz quad-core|GTX 1060|16|20 GB
+EA Sports FC 25|Racing|2024|i5-6600K|GTX 1050 Ti|8|i7-6700|GTX 1660|12|100 GB`.split('\n').map(l=>l.split('|'));
+const tiers=[
+['Dual-core 2.4 GHz','GeForce 8800 / HD 4000',4,'Quad-core CPU','GTX 650',8],
+['Core 2 Quad','GTX 460',4,'i5-2500K','GTX 660',8],
+['i3-3220','GTX 660',6,'i5-4690','GTX 970',8],
+['i5-4460','GTX 960',8,'i7-6700','GTX 1060',16],
+['i5-6600K','GTX 1060',8,'i7-8700K','RTX 2060',16],
+['i5-8400','GTX 1660',12,'i7-10700K','RTX 3060 Ti',16],
+['i7-8700K','RTX 2060',16,'i5-12600K','RTX 3070',16],
+['i7-10700K','RTX 2080 Ti / 3060 Ti',16,'i7-12700K','RTX 3080',32]];
+data.push(...`Call of Duty 4 Modern Warfare|Shooter|2007|1
+Call of Duty World at War|Shooter|2008|1
+Call of Duty Modern Warfare 2|Shooter|2009|1
+Call of Duty Black Ops|Shooter|2010|2
+Call of Duty Ghosts|Shooter|2013|3
+Call of Duty Advanced Warfare|Shooter|2014|3
+Call of Duty Black Ops III|Shooter|2015|4
+Call of Duty WWII|Shooter|2017|4
+Call of Duty Black Ops 4|Shooter|2018|4
+Call of Duty Modern Warfare|Shooter|2019|5
+Call of Duty Vanguard|Shooter|2021|5
+Call of Duty Modern Warfare II|Shooter|2022|5
+Call of Duty Modern Warfare III|Shooter|2023|5
+Battlefield 3|Shooter|2011|2
+Battlefield 4|Shooter|2013|3
+Battlefield 1|Shooter|2016|4
+Battlefield V|Shooter|2018|5
+Battlefield 2042|Shooter|2021|6
+Battlefield 6|Shooter|2025|7
+Far Cry 3|Shooter|2012|2
+Far Cry 4|Shooter|2014|3
+Far Cry Primal|Shooter|2016|4
+Far Cry 5|Shooter|2018|4
+Far Cry 6|Shooter|2021|5
+Crysis Remastered|Shooter|2020|5
+DOOM 2016|Shooter|2016|4
+DOOM The Dark Ages|Shooter|2025|8
+Halo The Master Chief Collection|Shooter|2019|3
+Halo Infinite|Shooter|2021|5
+Titanfall 2|Shooter|2016|3
+Borderlands 2|Shooter|2012|2
+Borderlands 3|Shooter|2019|5
+Borderlands 4|Shooter|2025|8
+Metro Exodus|Shooter|2019|5
+BioShock Infinite|Shooter|2013|2
+Half-Life 2|Shooter|2004|1
+Left 4 Dead 2|Shooter|2009|1
+Portal 2|Shooter|2011|1
+Destiny 2|Shooter|2017|4
+PUBG Battlegrounds|Shooter|2017|4
+Rainbow Six Siege|Shooter|2015|3
+Escape from Tarkov|Shooter|2025|6
+Helldivers 2|Shooter|2024|6
+Marvel Rivals|Shooter|2024|6
+The Finals|Shooter|2023|6
+Wolfenstein II|Shooter|2017|4
+Prey|Shooter|2017|4
+Atomic Heart|Shooter|2023|6
+STALKER 2|Shooter|2024|8
+Warhammer 40000 Space Marine 2|Shooter|2024|7
+Ready or Not|Shooter|2023|6
+Deep Rock Galactic|Shooter|2020|3
+Mass Effect Legendary Edition|RPG|2021|4
+Mass Effect Andromeda|RPG|2017|4
+Dragon Age Inquisition|RPG|2014|3
+Dragon Age The Veilguard|RPG|2024|6
+The Witcher 2|RPG|2011|2
+Fallout 3|RPG|2008|1
+Fallout New Vegas|RPG|2010|1
+Fallout 4|RPG|2015|4
+Fallout 76|RPG|2018|4
+The Elder Scrolls IV Oblivion Remastered|RPG|2025|8
+Avowed|RPG|2025|7
+The Outer Worlds|RPG|2019|4
+The Outer Worlds 2|RPG|2025|8
+Kingdom Come Deliverance|RPG|2018|5
+Kingdom Come Deliverance II|RPG|2025|7
+Dark Souls Remastered|RPG|2018|3
+Dark Souls II|RPG|2014|2
+Dark Souls III|RPG|2016|4
+Elden Ring Nightreign|RPG|2025|6
+Lies of P|RPG|2023|5
+Nioh 2|RPG|2021|5
+Monster Hunter World|RPG|2018|5
+Monster Hunter Rise|RPG|2022|3
+Monster Hunter Wilds|RPG|2025|8
+Final Fantasy VII Remake|RPG|2021|6
+Final Fantasy VII Rebirth|RPG|2025|7
+Final Fantasy XV|RPG|2018|5
+Final Fantasy XVI|RPG|2024|7
+Persona 5 Royal|RPG|2022|2
+Persona 3 Reload|RPG|2024|4
+Metaphor ReFantazio|RPG|2024|4
+Diablo III|RPG|2012|1
+Diablo IV|RPG|2023|4
+Path of Exile 2|RPG|2024|6
+Disco Elysium|RPG|2019|3
+Divinity Original Sin 2|RPG|2017|3
+Cyber Shadow|RPG|2021|1
+Hades|RPG|2020|2
+Hades II|RPG|2025|3
+Clair Obscur Expedition 33|RPG|2025|7
+Dragon's Dogma 2|RPG|2024|8
+Black Myth Wukong|RPG|2024|7
+Genshin Impact|RPG|2020|4
+Wuthering Waves|RPG|2024|5
+World of Warcraft|RPG|2004|3
+Final Fantasy XIV|RPG|2013|3
+Lost Ark|RPG|2022|3
+Assassin's Creed II|Action|2010|1
+Assassin's Creed Brotherhood|Action|2011|1
+Assassin's Creed III|Action|2012|2
+Assassin's Creed IV Black Flag|Action|2013|3
+Assassin's Creed Unity|Action|2014|4
+Assassin's Creed Syndicate|Action|2015|4
+Assassin's Creed Origins|Action|2017|5
+Assassin's Creed Odyssey|Action|2018|5
+Assassin's Creed Valhalla|Action|2020|5
+Assassin's Creed Mirage|Action|2023|5
+Assassin's Creed Shadows|Action|2025|8
+Watch Dogs|Action|2014|3
+Watch Dogs 2|Action|2016|4
+Watch Dogs Legion|Action|2020|6
+Grand Theft Auto IV|Action|2008|2
+Mafia Definitive Edition|Action|2020|5
+Mafia The Old Country|Action|2025|7
+Max Payne 3|Action|2012|2
+Batman Arkham City|Action|2011|2
+Batman Arkham Knight|Action|2015|4
+Marvel's Guardians of the Galaxy|Action|2021|5
+Spider-Man Miles Morales|Action|2022|5
+Marvel's Spider-Man 2|Action|2025|7
+God of War Ragnarok|Action|2024|6
+Horizon Zero Dawn|Action|2020|5
+Horizon Forbidden West|Action|2024|6
+Ghost of Tsushima|Action|2024|5
+Days Gone|Action|2021|5
+The Last of Us Part I|Action|2023|7
+The Last of Us Part II Remastered|Action|2025|6
+Uncharted Legacy of Thieves|Action|2022|5
+Death Stranding|Action|2020|5
+Metal Gear Solid V|Action|2015|3
+Metal Gear Solid Delta|Action|2025|8
+Control|Action|2019|5
+Alan Wake 2|Action|2023|8
+Tomb Raider|Action|2013|2
+Rise of the Tomb Raider|Action|2016|4
+Shadow of the Tomb Raider|Action|2018|4
+Hitman World of Assassination|Action|2021|5
+Devil May Cry 5|Action|2019|4
+Resident Evil 2|Action|2019|4
+Resident Evil 3|Action|2020|4
+Resident Evil 7|Action|2017|4
+Resident Evil Village|Action|2021|5
+Silent Hill 2|Action|2024|7
+Dead Space|Action|2023|7
+Dead Island 2|Action|2023|5
+Dying Light|Action|2015|4
+Dying Light 2|Action|2022|5
+Star Wars Jedi Fallen Order|Action|2019|5
+Star Wars Jedi Survivor|Action|2023|7
+Star Wars Outlaws|Action|2024|7
+Indiana Jones and the Great Circle|Action|2024|8
+Avatar Frontiers of Pandora|Action|2023|7
+A Plague Tale Requiem|Action|2022|7
+Tekken 8|Action|2024|6
+Street Fighter 6|Action|2023|5
+Mortal Kombat 1|Action|2023|6
+Just Cause 3|Action|2015|4
+Sleeping Dogs|Action|2012|2
+Hollow Knight|Action|2017|1
+Hollow Knight Silksong|Action|2025|2
+It Takes Two|Action|2021|4
+Rust|Sandbox|2018|5
+ARK Survival Ascended|Sandbox|2023|8
+Valheim|Sandbox|2021|4
+The Forest|Sandbox|2018|3
+Sons of the Forest|Sandbox|2024|6
+Subnautica|Sandbox|2018|4
+No Man's Sky|Sandbox|2016|4
+Satisfactory|Sandbox|2024|5
+Factorio|Sandbox|2020|1
+Roblox|Sandbox|2006|1
+Garry's Mod|Sandbox|2006|1
+The Sims 4|Sandbox|2014|1
+RimWorld|Sandbox|2018|1
+Raft|Sandbox|2022|3
+Grounded|Sandbox|2022|4
+Enshrouded|Sandbox|2024|6
+Once Human|Sandbox|2024|5
+Cities Skylines II|Sandbox|2023|7
+StarCraft II|Strategy|2010|1
+Age of Empires II Definitive|Strategy|2019|2
+Age of Empires IV|Strategy|2021|4
+Total War Warhammer III|Strategy|2022|5
+Total War Three Kingdoms|Strategy|2019|4
+Civilization VII|Strategy|2025|4
+Crusader Kings III|Strategy|2020|3
+Hearts of Iron IV|Strategy|2016|2
+Stellaris|Strategy|2016|2
+XCOM 2|Strategy|2016|4
+Company of Heroes 3|Strategy|2023|5
+Frostpunk 2|Strategy|2024|6
+Manor Lords|Strategy|2024|6
+Anno 1800|Strategy|2019|4
+Forza Horizon 4|Racing|2018|4
+Forza Motorsport|Racing|2023|7
+Need for Speed Heat|Racing|2019|4
+Need for Speed Unbound|Racing|2022|6
+F1 25|Racing|2025|6
+Assetto Corsa|Racing|2014|2
+BeamNG.drive|Racing|2015|5
+The Crew Motorfest|Racing|2023|6
+DiRT Rally 2.0|Racing|2019|4
+Euro Truck Simulator 2|Racing|2012|2
+EA Sports FC 24|Sports|2023|4
+eFootball|Sports|2021|4
+NBA 2K25|Sports|2024|4
+WWE 2K25|Sports|2025|6
+PGA Tour 2K25|Sports|2025|5
+Football Manager 2024|Sports|2023|1`.split('\n').map(l=>{const [n,g,y,t]=l.split('|'),x=tiers[t-1];return [n,g,y,x[0],x[1],x[2],x[3],x[4],x[5],'Check store page',1]}));
+const $=id=>document.getElementById(id);
+let genre='All';
+const hues={Shooter:350,RPG:265,Action:20,Sandbox:130,Strategy:205,Racing:300,'Sports':170};
+data[data.length-1][1]='Sports';
+['All',...new Set(data.map(d=>d[1]))].forEach(g=>{
+ const b=document.createElement('button');b.textContent=g;b.setAttribute('aria-pressed',g==genre);
+ b.onclick=()=>{genre=g;[...$('nav').children].forEach(x=>x.setAttribute('aria-pressed',x==b));draw()};
+ $('nav').append(b);
+});
+function draw(){
+ const q=$('q').value.toLowerCase().trim();
+ const list=data.filter(d=>(genre=='All'||d[1]==genre)&&d.join(' ').toLowerCase().includes(q));
+ $('count').textContent=`Showing ${list.length} of ${data.length} games`;
+ $('grid').innerHTML=list.map(([n,g,y,mc,mg,mr,rc,rg,rr,s,est])=>`<article><div class="top" style="--h:${hues[g]}"><h2>${n}</h2>${g}, ${y}${est?' · Estimate':''}</div><table><tr><th></th><th>Minimum</th><th>Recommended</th></tr><tr><td>CPU</td><td>${mc}</td><td>${rc}</td></tr><tr><td>GPU</td><td>${mg}</td><td>${rg}</td></tr><tr><td>RAM</td><td>${mr} GB</td><td>${rr} GB</td></tr><tr><td>Space</td><td colspan="2">${s}</td></tr></table></article>`).join('')||'<p>No match. Try another name or choose All.</p>';
+}
+$('q').oninput=draw;draw();
+</script>
+</body>
+</html>
